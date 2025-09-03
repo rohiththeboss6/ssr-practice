@@ -34,13 +34,15 @@ export const mockBackendInterceptor: HttpInterceptorFn = (req: HttpRequest<unkno
     }
     // Cart endpoints (fake echo)
     if (url === '/api/cart' && method === 'GET') {
-      const cart = JSON.parse(localStorage.getItem('ngpro_cart') || '[]');
+      const cart = (typeof window !== 'undefined') ? JSON.parse(localStorage.getItem('ngpro_cart') || '[]') : [];
       return ok(cart);
     }
     if (url === '/api/cart' && method === 'POST') {
-      const cart = JSON.parse(localStorage.getItem('ngpro_cart') || '[]');
+      const cart = (typeof window !== 'undefined') ? JSON.parse(localStorage.getItem('ngpro_cart') || '[]') : [];
       cart.push(req.body);
-      localStorage.setItem('ngpro_cart', JSON.stringify(cart));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('ngpro_cart', JSON.stringify(cart));
+      }
       return ok(cart);
     }
     if (url === '/api/checkout' && method === 'POST') {
@@ -48,7 +50,7 @@ export const mockBackendInterceptor: HttpInterceptorFn = (req: HttpRequest<unkno
     }
     // Auth endpoints
     if (url === '/api/login' && method === 'POST') {
-      return ok({ token: 'fake-jwt-token', user: { id: 1, name: 'Demo User' }});
+      return ok({ token: 'fake-jwt-token', user: { id: 1, name: 'Demo User' } });
     }
     if (url === '/api/profile' && method === 'GET') {
       return ok({ id: 1, name: 'Demo User', email: 'demo@ngpro.shop' });
